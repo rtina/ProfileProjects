@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Game Character Reveal</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0a0a15;
+            color: #ffffff;
+            overflow-x: hidden;
+        }
+        
+        .game-font {
+            font-family: 'Orbitron', sans-serif;
+        }
+        
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: #0f0f1a;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(180deg, #6d28d9, #3b0764);
+            border-radius: 4px;
+        }
+        
+        /* Neon glow effect */
+        .neon-glow {
+            text-shadow: 0 0 10px rgba(109, 40, 217, 0.8),
+                         0 0 20px rgba(109, 40, 217, 0.6),
+                         0 0 30px rgba(109, 40, 217, 0.4);
+        }
+        
+        /* Character card animation */
+        .character-card {
+            transition: all 0.3s ease;
+            transform-style: preserve-3d;
+        }
+        
+        .character-card:hover {
+            transform: translateY(-10px) scale(1.05);
+            box-shadow: 0 15px 30px rgba(109, 40, 217, 0.4);
+        }
+        
+        /* Selection glow */
+        .selected-character {
+            box-shadow: 0 0 20px rgba(109, 40, 217, 0.8),
+                        inset 0 0 20px rgba(109, 40, 217, 0.2);
+            transform: scale(1.05);
+            border-color: #6d28d9;
+        }
+        
+        /* Progress bar for "Now Live" */
+        .live-pulse {
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.7; }
+            100% { opacity: 1; }
+        }
+        
+        /* Floating animation */
+        .float-animation {
+            animation: float 6s ease-in-out infinite;
+        }
+        
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-15px); }
+            100% { transform: translateY(0px); }
+        }
+        
+        /* Star rating */
+        .star-rating {
+            color: #fbbf24;
+            text-shadow: 0 0 8px rgba(251, 191, 36, 0.7);
+        }
+        
+        /* Button glow */
+        .glow-button {
+            background: linear-gradient(45deg, #6d28d9, #3b0764);
+            transition: all 0.3s ease;
+        }
+        
+        .glow-button:hover {
+            box-shadow: 0 0 20px rgba(109, 40, 217, 0.8);
+            transform: translateY(-2px);
+        }
+        
+        /* Character reveal animation */
+        .character-reveal {
+            opacity: 0;
+            transform: translateY(30px) scale(0.9);
+            transition: opacity 0.8s ease, transform 0.8s ease;
+        }
+        
+        .character-reveal.active {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+        
+        /* Parallax effect */
+        .parallax-bg {
+            background-attachment: fixed;
+            background-position: center;
+            background-repeat: no-repeat;
+            background-size: cover;
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-gradient-to-b from-gray-900 via-purple-900/20 to-gray-900">
+    <!-- Navigation -->
+    <nav class="fixed top-0 left-0 right-0 z-50 bg-black/80 backdrop-blur-md py-4 px-6">
+        <div class="max-w-7xl mx-auto flex justify-between items-center">
+            <div class="text-2xl game-font font-bold">
+                <span class="text-purple-400">TENNYUU</span>
+                <span class="text-white">GAMES</span>
+            </div>
+            
+            <div class="hidden md:flex space-x-8">
+                <a href="#" class="text-white hover:text-purple-400 transition-colors font-medium">Home</a>
+                <a href="#" class="text-white hover:text-purple-400 transition-colors font-medium">Profil</a>
+                <a href="#" class="text-white hover:text-purple-400 transition-colors font-medium">Character</a>
+                <a href="#" class="text-white hover:text-purple-400 transition-colors font-medium">Game</a>
+                <a href="#" class="text-white hover:text-purple-400 transition-colors font-medium">Search</a>
+                <a href="#" class="text-purple-400 border-b-2 border-purple-400 font-medium">For more info</a>
+            </div>
+            
+            <div class="flex items-center space-x-4">
+                <button class="text-white hover:text-purple-400">
+                    <i class="fas fa-search text-lg"></i>
+                </button>
+                <button class="md:hidden text-white text-xl">
+                    <i class="fas fa-bars"></i>
+                </button>
+            </div>
+        </div>
+    </nav>
+    
+    <!-- Main Content -->
+    <main class="pt-24 pb-12 px-4 md:px-8">
+        <!-- "Now Live" Section -->
+        <div class="max-w-7xl mx-auto mb-12">
+            <div class="flex items-center space-x-4 mb-6">
+                <div class="w-4 h-4 rounded-full bg-red-500 live-pulse"></div>
+                <span class="text-red-400 font-bold game-font text-xl">NOW LIVE</span>
+            </div>
+            
+            <div class="grid md:grid-cols-2 gap-12 items-center">
+                <!-- Character Introduction -->
+                <div class="character-reveal">
+                    <h1 class="text-5xl md:text-7xl game-font font-bold mb-4 neon-glow">
+                        INTRODUCING<br>
+                        <span class="text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-pink-400">NEW CHARACTER</span>
+                    </h1>
+                    <p class="text-gray-300 text-lg mb-8 max-w-2xl">
+                        Shrouded in mystery, a shadow emerges from the past. With eyes that hold untold stories and a presence that commands attention, they bring a power unlike any seen before.
+                    </p>
+                    
+                    <div class="flex flex-wrap gap-4">
+                        <button class="px-8 py-3 bg-gradient-to-r from-purple-600 to-purple-800 text-white font-bold rounded-lg glow-button game-font">
+                            Description
+                        </button>
+                        <button class="px-8 py-3 border-2 border-purple-500 text-purple-300 font-bold rounded-lg hover:bg-purple-500/20 transition-colors game-font">
+                            Next for detail
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Character Showcase -->
+                <div class="relative">
+                    <div class="absolute -inset-4 bg-gradient-to-r from-purple-600/30 to-pink-600/30 blur-3xl rounded-full"></div>
+                    <div class="relative float-animation">
+                        <img src="https://images.unsplash.com/photo-1635830625698-3b9bd74671ca?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2072&q=80" 
+                             alt="New Character" 
+                             class="rounded-2xl shadow-2xl shadow-purple-500/30 border-4 border-purple-500/50">
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Character Selection Bar -->
+        <div class="max-w-7xl mx-auto mb-16">
+            <div class="grid grid-cols-2 md:grid-cols-6 gap-4">
+                <!-- Character Selection Items -->
+                <div class="bg-gray-800/50 backdrop-blur-sm rounded-xl p-4 text-center character-card selected-character">
+                    <div class="w-16 h-16 rounded-full bg-gradient-to-br from-purple-600 to-pink-600 mx-auto mb-2 flex items-center justify-center">
+                        <span class="game-font font-bold text-white">ED</span>
+                    </div>
+                    <p class="text-xs text-purple-300 font-bold game-font">NEW CHARACTER</p>
+                </div>
+                
+                <div class="bg-gray-800/50 backdrop-blur-sm rounded-xl p-4 text-center character-card">
+                    <div class="w-16 h-16 rounded-full bg-gradient-to-br from-blue-600 to-cyan-400 mx-auto mb-2 flex items-center justify-center">
+                        <span class="game-font font-bold text-white">UN</span>
+                    </div>
+                    <p class="text-xs text-gray-300 font-bold game-font">UNLOCKED</p>
+                </div>
+                
+                <div class="bg-gray-800/50 backdrop-blur-sm rounded-xl p-4 text-center character-card">
+                    <div class="w-16 h-16 rounded-full bg-gradient-to-br from-green-600 to-emerald-400 mx-auto mb-2 flex items-center justify-center">
+                        <span class="game-font font-bold text-white">UN</span>
+                    </div>
+                    <p class="text-xs text-gray-300 font-bold game-font">UNLOCKED</p>
+                </div>
+                
+                <div class="bg-gray-800/50 backdrop-blur-sm rounded-xl p-4 text-center character-card">
+                    <div class="w-16 h-16 rounded-full bg-gradient-to-br from-red-600 to-orange-400 mx-auto mb-2 flex items-center justify-center">
+                        <span class="game-font font-bold text-white">UN</span>
+                    </div>
+                    <p class="text-xs text-gray-300 font-bold game-font">UNLOCKED</p>
+                </div>
+                
+                <div class="bg-gray-800/50 backdrop-blur-sm rounded-xl p-4 text-center character-card">
+                    <div class="w-16 h-16 rounded-full bg-gradient-to-br from-yellow-600 to-amber-400 mx-auto mb-2 flex items-center justify-center">
+                        <span class="game-font font-bold text-white">UN</span>
+                    </div>
+                    <p class="text-xs text-gray-300 font-bold game-font">UNLOCKED</p>
+                </div>
+                
+                <div class="bg-gray-800/50 backdrop-blur-sm rounded-xl p-4 text-center character-card">
+                    <div class="w-16 h-16 rounded-full bg-gradient-to-br from-indigo-600 to-violet-400 mx-auto mb-2 flex items-center justify-center">
+                        <span class="game-font font-bold text-white">UN</span>
+                    </div>
+                    <p class="text-xs text-gray-300 font-bold game-font">UNLOCKED</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- "Character to play" Section -->
+        <div class="max-w-7xl mx-auto mb-16">
+            <h2 class="text-3xl game-font font-bold mb-8 text-center neon-glow">Character to play</h2>
+            
+            <div class="grid grid-cols-2 md:grid-cols-5 gap-6 mb-12">
+                <!-- Character 1 -->
+                <div class="bg-gradient-to-b from-gray-800 to-gray-900 rounded-xl p-4 text-center character-card">
+                    <div class="w-full h-40 rounded-lg bg-gradient-to-br from-purple-700/40 to-gray-900 mb-4 overflow-hidden">
+                        <div class="w-full h-full flex items-center justify-center">
+                            <div class="text-center">
+                                <div class="w-20 h-20 rounded-full bg-gradient-to-br from-cyan-400 to-blue-600 mx-auto mb-2"></div>
+                                <p class="game-font font-bold text-cyan-300">ABUKGI Renjou</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Character 2 -->
+                <div class="bg-gradient-to-b from-gray-800 to-gray-900 rounded-xl p-4 text-center character-card">
+                    <div class="w-full h-40 rounded-lg bg-gradient-to-br from-red-700/40 to-gray-900 mb-4 overflow-hidden">
+                        <div class="w-full h-full flex items-center justify-center">
+                            <div class="text-center">
+                                <div class="w-20 h-20 rounded-full bg-gradient-to-br from-red-400 to-orange-600 mx-auto mb-2"></div>
+                                <p class="game-font font-bold text-red-300">Takaru Hoshino</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Character 3 (Selected) -->
+                <div class="bg-gradient-to-b from-gray-800 to-gray-900 rounded-xl p-4 text-center character-card selected-character">
+                    <div class="w-full h-40 rounded-lg bg-gradient-to-br from-purple-700/40 to-pink-700/40 mb-4 overflow-hidden">
+                        <div class="w-full h-full flex items-center justify-center">
+                            <div class="text-center">
+                                <div class="w-20 h-20 rounded-full bg-gradient-to-br from-purple-400 to-pink-600 mx-auto mb-2"></div>
+                                <p class="game-font font-bold text-purple-300">Lyara Veylith</p>
+                                <p class="text-xs text-gray-400 mt-1">(a crystal protector)</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Character 4 -->
+                <div class="bg-gradient-to-b from-gray-800 to-gray-900 rounded-xl p-4 text-center character-card">
+                    <div class="w-full h-40 rounded-lg bg-gradient-to-br from-green-700/40 to-gray-900 mb-4 overflow-hidden">
+                        <div class="w-full h-full flex items-center justify-center">
+                            <div class="text-center">
+                                <div class="w-20 h-20 rounded-full bg-gradient-to-br from-green-400 to-emerald-600 mx-auto mb-2"></div>
+                                <p class="game-font font-bold text-green-300">Shiro Kazama</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Character 5 -->
+                <div class="bg-gradient-to-b from-gray-800 to-gray-900 rounded-xl p-4 text-center character-card">
+                    <div class="w-full h-40 rounded-lg bg-gradient-to-br from-yellow-700/40 to-gray-900 mb-4 overflow-hidden">
+                        <div class="w-full h-full flex items-center justify-center">
+                            <div class="text-center">
+                                <div class="w-20 h-20 rounded-full bg-gradient-to-br from-yellow-400 to-amber-600 mx-auto mb-2"></div>
+                                <p class="game-font font-bold text-yellow-300">Kaede Kisangi</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Second Character Selection Bar -->
+            <div class="grid grid-cols-2 md:grid-cols-6 gap-4">
+                <div class="bg-gray-800/50 backdrop-blur-sm rounded-xl p-4 text-center character-card">
+                    <div class="w-16 h-16 rounded-full bg-gradient-to-br from-purple-600 to-pink-600 mx-auto mb-2 flex items-center justify-center">
+                        <span class="game-font font-bold text-white">ED</span>
+                    </div>
+                    <p class="text-xs text-purple-300 font-bold game-font">NEW CHARACTER</p>
+                </div>
+                
+                <div class="bg-gray-800/50 backdrop-blur-sm rounded-xl p-4 text-center character-card">
+                    <div class="w-16 h-16 rounded-full bg-gradient-to-br from-blue-600 to-cyan-400 mx-auto mb-2 flex items-center justify-center">
+                        <span class="game-font font-bold text-white">UN</span>
+                    </div>
+                    <p class="text-xs text-gray-300 font-bold game-font">UNLOCKED</p>
+                </div>
+                
+                <div class="bg-gray-800/50 backdrop-blur-sm rounded-xl p-4 text-center character-card">
+                    <div class="w-16 h-16 rounded-full bg-gradient-to-br from-green-600 to-emerald-400 mx-auto mb-2 flex items-center justify-center">
+                        <span class="game-font font-bold text-white">UN</span>
+                    </div>
+                    <p class="text-xs text-gray-300 font-bold game-font">UNLOCKED</p>
+                </div>
+                
+                <div class="bg-gray-800/50 backdrop-blur-sm rounded-xl p-4 text-center character-card">
+                    <div class="w-16 h-16 rounded-full bg-gradient-to-br from-red-600 to-orange-400 mx-auto mb-2 flex items-center justify-center">
+                        <span class="game-font font-bold text-white">UN</span>
+                    </div>
+                    <p class="text-xs text-gray-300 font-bold game-font">UNLOCKED</p>
+                </div>
+                
+                <div class="bg-gray-800/50 backdrop-blur-sm rounded-xl p-4 text-center character-card">
+                    <div class="w-16 h-16 rounded-full bg-gradient-to-br from-yellow-600 to-amber-400 mx-auto mb-2 flex items-center justify-center">
+                        <span class="game-font font-bold text-white">UN</span>
+                    </div>
+                    <p class="text-xs text-gray-300 font-bold game-font">UNLOCKED</p>
+                </div>
+                
+                <div class="bg-gray-800/50 backdrop-blur-sm rounded-xl p-4 text-center character-card">
+                    <div class="w-16 h-16 rounded-full bg-gradient-to-br from-indigo-600 to-violet-400 mx-auto mb-2 flex items-center justify-center">
+                        <span class="game-font font-bold text-white">UN</span>
+                    </div>
+                    <p class="text-xs text-gray-300 font-bold game-font">UNLOCKED</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Character Details Section -->
+        <div class="max-w-7xl mx-auto">
+            <h2 class="text-3xl game-font font-bold mb-8 text-center neon-glow">CHARACTER SELECT</h2>
+            
+            <div class="grid md:grid-cols-3 gap-8">
+                <!-- Character Description -->
+                <div class="md:col-span-2 bg-gradient-to-br from-gray-800/50 to-gray-900/50 backdrop-blur-sm rounded-2xl p-8">
+                    <p class="text-gray-300 text-lg mb-6">
+                        Lyara has a gentle yet strong impression, symbolizing a woman with elegance and determination. Veylith is inspired by fantasy words, meaning "light bringer" or "crystal protector." This name reflects the magical and elegant aura of his character, while also describing his role as a strong but mysterious figure.
+                    </p>
+                    
+                    <button class="px-6 py-3 bg-gradient-to-r from-purple-600 to-purple-800 text-white font-bold rounded-lg glow-button game-font">
+                        Read more
+                    </button>
+                    
+                    <div class="mt-8 pt-8 border-t border-gray-700">
+                        <h3 class="text-2xl game-font font-bold mb-4 text-purple-300">LYARA VEYLITH</h3>
+                        <div class="flex items-center space-x-2 text-gray-400">
+                            <i class="fab fa-instagram"></i>
+                            <span>Instagram.com//hakayie</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Character Stats -->
+                <div class="bg-gradient-to-br from-gray-800/50 to-gray-900/50 backdrop-blur-sm rounded-2xl p-8">
+                    <div class="mb-8">
+                        <h3 class="text-xl game-font font-bold mb-4 text-cyan-300">Tennyuu</h3>
+                        <p class="text-gray-300">
+                            Made from the sacred wood of the alabria tree, which has absorbed the energy of crystals for centuries.
+                        </p>
+                    </div>
+                    
+                    <div class="mb-8">
+                        <h3 class="text-xl game-font font-bold mb-4 text-pink-300">Crystal Arrow</h3>
+                        <p class="text-gray-300">
+                            Can destroy energy barriers and paralyze dark creatures
+                        </p>
+                    </div>
+                    
+                    <div>
+                        <h3 class="text-xl game-font font-bold mb-4 text-yellow-300">Rate:</h3>
+                        <div class="star-rating text-3xl">
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+    
+    <!-- Footer -->
+    <footer class="py-8 px-4 border-t border-gray-800 mt-12">
+        <div class="max-w-7xl mx-auto text-center text-gray-500">
+            <p class="game-font">© 2023 TENNYUU GAMES. All rights reserved.</p>
+            <p class="mt-2 text-sm">All characters and stories are fictional.</p>
+        </div>
+    </footer>
+    
+    <!-- JavaScript -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Character selection functionality
+            const characterCards = document.querySelectorAll('.character-card');
+            
+            characterCards.forEach(card => {
+                card.addEventListener('click', function() {
+                    // Remove selected class from all cards
+                    characterCards.forEach(c => c.classList.remove('selected-character'));
+                    
+                    // Add selected class to clicked card
+                    this.classList.add('selected-character');
+                    
+                    // Add a click effect
+                    this.style.transform = 'scale(0.95)';
+                    setTimeout(() => {
+                        this.style.transform = '';
+                    }, 150);
+                });
+            });
+            
+            // Animation on scroll for character reveal
+            const revealElements = document.querySelectorAll('.character-reveal');
+            
+            const revealOnScroll = function() {
+                revealElements.forEach(element => {
+                    const elementTop = element.getBoundingClientRect().top;
+                    const elementVisible = 150;
+                    
+                    if (elementTop < window.innerHeight - elementVisible) {
+                        element.classList.add('active');
+                    }
+                });
+            };
+            
+            // Initial check
+            revealOnScroll();
+            
+            // Check on scroll
+            window.addEventListener('scroll', revealOnScroll);
+            
+            // Glow effect for navigation
+            const navLinks = document.querySelectorAll('nav a');
+            
+            navLinks.forEach(link => {
+                link.addEventListener('mouseenter', function() {
+                    this.style.textShadow = '0 0 10px rgba(109, 40, 217, 0.8)';
+                });
+                
+                link.addEventListener('mouseleave', function() {
+                    this.style.textShadow = '';
+                });
+            });
+            
+            // Animate "Now Live" pulse
+            const livePulse = document.querySelector('.live-pulse');
+            
+            setInterval(() => {
+                livePulse.style.animation = 'none';
+                setTimeout(() => {
+                    livePulse.style.animation = 'pulse 2s infinite';
+                }, 10);
+            }, 4000);
+            
+            // Random character glow effect
+            setInterval(() => {
+                const randomIndex = Math.floor(Math.random() * characterCards.length);
+                const randomCard = characterCards[randomIndex];
+                
+                randomCard.style.boxShadow = '0 0 20px rgba(109, 40, 217, 0.6)';
+                
+                setTimeout(() => {
+                    if (!randomCard.classList.contains('selected-character')) {
+                        randomCard.style.boxShadow = '';
+                    }
+                }, 1000);
+            }, 3000);
+            
+            // Add parallax effect to background
+            window.addEventListener('scroll', function() {
+                const scrolled = window.pageYOffset;
+                const parallaxElement = document.querySelector('.float-animation');
+                
+                if (parallaxElement) {
+                    parallaxElement.style.transform = `translateY(${scrolled * 0.05}px)`;
+                }
+            });
+            
+            // Simulate character unlock animation
+            const unlockButtons = document.querySelectorAll('.character-card:not(.selected-character)');
+            
+            unlockButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    const unlockText = this.querySelector('.game-font');
+                    
+                    if (unlockText && unlockText.textContent.includes('UNLOCKED')) {
+                        // Add unlock animation
+                        this.style.background = 'linear-gradient(45deg, #6d28d9, #3b0764)';
+                        
+                        setTimeout(() => {
+                            this.style.background = '';
+                            unlockText.textContent = 'SELECTED';
+                            unlockText.classList.add('text-purple-300');
+                            unlockText.classList.remove('text-gray-300');
+                        }, 500);
+                    }
+                });
+            });
+            
+            // Rating stars hover effect
+            const stars = document.querySelectorAll('.star-rating i');
+            
+            stars.forEach(star => {
+                star.addEventListener('mouseenter', function() {
+                    this.classList.add('text-yellow-200');
+                    this.style.transform = 'scale(1.3)';
+                });
+                
+                star.addEventListener('mouseleave', function() {
+                    this.classList.remove('text-yellow-200');
+                    this.style.transform = 'scale(1)';
+                });
+            });
+        });
+    </script>
+</body>
+</html>
